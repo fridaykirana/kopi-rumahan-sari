@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kopi Rumahan Sari — Katalog Pesanan</title>
+<meta name="description" content="Kopi susu botolan rumahan. Pilih menu, pesan lewat WhatsApp. Antar area dekat rumah.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#faf5ee;color:#2b1d12}
+main{max-width:480px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:28px;margin:8px 0 4px;color:#5c3a21}.sub{color:#7a6552;margin:0 0 18px;line-height:1.5}
+.card{background:#fffdf9;border:1px solid #e8dcc9;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(92,58,33,.06)}
+button{min-height:48px;border:0;border-radius:12px;padding:10px 18px;font-size:17px;cursor:pointer;font-weight:700}
+.primary{background:#25d366;color:#fff;width:100%;font-size:18px}
+.ghost{background:#f3e9d8;color:#5c3a21;min-width:48px}
+input,textarea{width:100%;min-height:48px;font-size:16px;padding:10px 12px;border:1px solid #d9c9ae;border-radius:12px;margin:6px 0 12px;background:#fff;font-family:inherit}
+label{font-weight:700;font-size:14px;color:#5c3a21}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.price{font-weight:800;color:#5c3a21}.muted{color:#7a6552;font-size:14px;line-height:1.5}
+.jumlah{min-width:28px;text-align:center;font-size:18px}
+#peringatan{color:#b3261e;font-weight:700;display:none}
+#pratinjau{white-space:pre-wrap;background:#f6efe3;border-radius:12px;padding:12px;font-size:14px;display:none}
+.badge{display:inline-block;background:#e7f0dd;color:#4a6b2f;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+</style></head><body><main>
+<span class="badge">Kopi susu botolan rumahan</span>
+<h1 id="nama"></h1>
+<p class="sub">Pilih menu dan jumlah botolnya, lalu pesan lewat WhatsApp. Antar area dekat rumah saja ya.</p>
+<div id="menu"></div>
+<div class="card">
+<label for="pembeli">Nama kamu (opsional)</label>
+<input id="pembeli" placeholder="Nama">
+<label for="catatan">Patokan alamat / catatan (opsional)</label>
+<textarea id="catatan" rows="2" placeholder="Contoh: dekat masjid, manisnya sedang"></textarea>
+<div class="row"><b>Total</b><span class="price" id="total">Rp0</span></div>
+<p class="muted" id="ringkas">Keranjang masih kosong.</p>
+<p id="peringatan">Pilih menu dulu ya, baru tekan tombol pesan.</p>
+<div id="pratinjau"></div>
+<button class="primary" id="pesan">Pesan via WhatsApp</button>
+<p class="muted">Total dicek ulang penjual di WhatsApp sebelum pembayaran.</p>
+</div>
+<script>
+// UBAH DI SINI: nama toko, nomor WhatsApp (format 62...), dan daftar menu
+const DATA={toko:"Kopi Rumahan Sari",wa:"6281234567890",menu:[
+{nama:"Kopi Susu Original",harga:15000},
+{nama:"Kopi Susu Gula Aren",harga:17000},
+{nama:"Matcha Latte",harga:18000}]};
+const rp=n=>'Rp'+n.toLocaleString('id-ID');
+const keranjang={};
+document.getElementById('nama').textContent=DATA.toko;
+const menuEl=document.getElementById('menu');
+DATA.menu.forEach((m,i)=>{const d=document.createElement('div');d.className='card row';
+d.innerHTML=`<div><b>${m.nama}</b><div class="price">${rp(m.harga)}</div></div>
+<div class="row"><button class="ghost" data-kurang="${i}" aria-label="Kurangi ${m.nama}">−</button><b class="jumlah" id="j${i}">0</b>
+<button class="ghost" data-tambah="${i}" aria-label="Tambah ${m.nama}">+</button></div>`;menuEl.appendChild(d);});
+function gambar(){let total=0,baris=[];
+DATA.menu.forEach((m,i)=>{const j=keranjang[i]||0;document.getElementById('j'+i).textContent=j;
+if(j){total+=j*m.harga;baris.push(`${m.nama} x${j} = ${rp(j*m.harga)}`);}});
+document.getElementById('total').textContent=rp(total);
+document.getElementById('ringkas').textContent=baris.length?baris.join(', '):'Keranjang masih kosong.';
+const nama=document.getElementById('pembeli').value.trim();
+const catatan=document.getElementById('catatan').value.trim();
+let teks=`Halo ${DATA.toko}, saya mau pesan:\n${baris.join('\n')}\nTotal: ${rp(total)}`;
+if(nama)teks+=`\nNama: ${nama}`;
+if(catatan)teks+=`\nCatatan: ${catatan}`;
+const p=document.getElementById('pratinjau');
+if(baris.length){p.style.display='block';p.textContent='Isi pesan WhatsApp:\n'+teks;}else p.style.display='none';
+return{total,baris,teks};}
+document.addEventListener('click',e=>{const t=e.target.dataset.tambah,k=e.target.dataset.kurang;
+if(t!==undefined){keranjang[t]=(keranjang[t]||0)+1;document.getElementById('peringatan').style.display='none';}
+if(k!==undefined)keranjang[k]=Math.max(0,(keranjang[k]||0)-1);gambar();});
+document.getElementById('pembeli').addEventListener('input',gambar);
+document.getElementById('catatan').addEventListener('input',gambar);
+document.getElementById('pesan').onclick=()=>{const{baris,teks}=gambar();
+if(!baris.length){document.getElementById('peringatan').style.display='block';return;}
+location.href=`https://wa.me/${DATA.wa}?text=${encodeURIComponent(teks)}`;};
+gambar();
+</script>
+</main></body></html>
